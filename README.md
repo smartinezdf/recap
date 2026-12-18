@@ -34,3 +34,26 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Homepage video on Cloudflare R2
+
+The homepage showcase video currently lives at `public/video3.mp4`. For lower
+Vercel bandwidth usage, upload that **same** video to the public Cloudflare R2
+bucket (e.g., as `homepage/video3.mp4`) and obtain its working HTTPS URL.
+
+In Vercel, under the site's **Settings > Environment Variables**, add:
+
+```text
+NEXT_PUBLIC_HOMEPAGE_VIDEO_URL=https://YOUR-PUBLIC-R2-DOMAIN/homepage/video3.mp4
+```
+
+Apply this to the Production environment and redeploy the project. The video
+will continue autoplaying, muted, inline, and on a loop; all playback video
+bytes will be requested by the browser directly from R2 rather than Vercel.
+The variable is applied at build time. If it is absent, the site continues to
+use `/video3.mp4` until setup is finished.
+
+**Verify:** open browser Developer Tools > Network, filter for `video3.mp4`,
+and check the request host is the R2 public domain (not `dalerecap.com`).
+After confirming production is using R2, the old `public/video3.mp4` file can
+be removed in a separate change to reduce build/deployment size.
