@@ -37,23 +37,18 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Homepage video on Cloudflare R2
 
-The homepage showcase video currently lives at `public/video3.mp4`. For lower
-Vercel bandwidth usage, upload that **same** video to the public Cloudflare R2
-bucket (e.g., as `homepage/video3.mp4`) and obtain its working HTTPS URL.
-
-In Vercel, under the site's **Settings > Environment Variables**, add:
+The homepage showcase video plays directly from the public Cloudflare R2 URL:
 
 ```text
-NEXT_PUBLIC_HOMEPAGE_VIDEO_URL=https://YOUR-PUBLIC-R2-DOMAIN/homepage/video3.mp4
+https://pub-a24ccb8eb0ea4e87b2bc39e6e975dafc.r2.dev/video3.mp4
 ```
 
-Apply this to the Production environment and redeploy the project. The video
-will continue autoplaying, muted, inline, and on a loop; all playback video
-bytes will be requested by the browser directly from R2 rather than Vercel.
-The variable is applied at build time. If it is absent, the site continues to
-use `/video3.mp4` until setup is finished.
+Both homepage video elements use this URL, instead of the local `/video3.mp4` asset.
+The video remains muted, inline, looping, and autoplaying.
 
-**Verify:** open browser Developer Tools > Network, filter for `video3.mp4`,
-and check the request host is the R2 public domain (not `dalerecap.com`).
-After confirming production is using R2, the old `public/video3.mp4` file can
-be removed in a separate change to reduce build/deployment size.
+After merging the pull request, let Vercel deploy the new code. Open browser
+Developer Tools > Network, filter by `video3.mp4`, and confirm the request
+is made to `pub-a24ccb8eb0ea4e87b2bc39e6e975dafc.r2.dev`.
+Verify the URL is publicly reachable and the homepage video plays correctly
+before removing `public/video3.mp4` from the repository in a separate change.
+No Vercel environment variable is required.
