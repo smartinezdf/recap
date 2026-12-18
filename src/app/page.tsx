@@ -6,6 +6,11 @@ import supabase from "@/lib/supabase";
 
 const ACCENT = "#3FCD31";
 
+// Host the homepage showcase video on R2 instead of Vercel.
+// Keep the local asset as a fallback until the R2 URL is configured.
+const HOMEPAGE_VIDEO_SRC =
+  process.env.NEXT_PUBLIC_HOMEPAGE_VIDEO_URL || "/video3.mp4";
+
 type Club = {
   id: string;
   name: string;
@@ -676,7 +681,7 @@ export function HomePage({ premiumTop = false }: { premiumTop?: boolean }) {
                 <div className="rounded-[1.25rem] border border-white/15 bg-white/[0.04] p-1.5 shadow-[0_28px_90px_rgba(0,0,0,.45)] sm:rounded-[1.6rem] sm:p-2">
                   <div className="relative overflow-hidden rounded-[0.9rem] bg-black sm:rounded-[1.1rem]">
                     <video
-                      src="/video3.mp4"
+                      src={HOMEPAGE_VIDEO_SRC}
                       autoPlay
                       loop
                       muted
@@ -803,7 +808,7 @@ export function HomePage({ premiumTop = false }: { premiumTop?: boolean }) {
             <Glass className="p-6 sm:p-7">
               <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
                 <video
-                  src="/video3.mp4"
+                  src={HOMEPAGE_VIDEO_SRC}
                   autoPlay
                   loop
                   muted
