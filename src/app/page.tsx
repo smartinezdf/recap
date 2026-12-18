@@ -6,10 +6,8 @@ import supabase from "@/lib/supabase";
 
 const ACCENT = "#3FCD31";
 
-// Host the homepage showcase video on R2 instead of Vercel.
-// Keep the local asset as a fallback until the R2 URL is configured.
-const HOMEPAGE_VIDEO_SRC =
-  process.env.NEXT_PUBLIC_HOMEPAGE_VIDEO_URL || "/video3.mp4";
+// Serve the homepage showcase video directly from Cloudflare R2.
+const HOMEPAGE_VIDEO_SRC = "https://pub-a24ccb8eb0ea4e87b2bc39e6e975dafc.r2.dev/video3.mp4";
 
 type Club = {
   id: string;
