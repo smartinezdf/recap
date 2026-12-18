@@ -87,6 +87,43 @@ function prettyFilenameFromISO(iso: string) {
   return "Recap_" + datePart + "_" + timePart + ".mp4";
 }
 
+// Download the video in the visitor's browser rather than streaming its bytes
+// through a Vercel Function. R2 must allow GET from the site's origin via CORS.
+async function downloadClipDirectly(
+  url: string,
+  filename: string,
+  fallbackUrl: string
+) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") {
+      throw new Error("Video URL must use HTTPS");
+    }
+
+    const response = await fetch(parsed.href, {
+      mode: "cors",
+      credentials: "omit",
+    });
+    if (!response.ok) {
+      throw new Error(`Video download failed (${response.status})`);
+    }
+
+    const file = await response.blob();
+    const objectUrl = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+  } catch (error) {
+    // Keep existing downloads working until the R2 bucket's CORS policy is set.
+    console.error("Direct R2 download failed; using fallback", error);
+    window.location.assign(fallbackUrl);
+  }
+}
+
 function Shell({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto max-w-6xl px-6">{children}</div>;
 }
@@ -1244,6 +1281,11 @@ export function HomePage({ premiumTop = false }: { premiumTop?: boolean }) {
                       const filename = prettyFilenameFromISO(
                         clip.created_at
                       );
+                      const fallbackDownloadUrl =
+                        "/api/download?url=" +
+                        encodeURIComponent(url) +
+                        "&name=" +
+                        encodeURIComponent(filename);
 
                       return (
                         <Glass key={clip.id} className="p-4">
@@ -1289,12 +1331,15 @@ export function HomePage({ premiumTop = false }: { premiumTop?: boolean }) {
                                 </a>
 
                                 <a
-                                  href={
-                                    "/api/download?url=" +
-                                    encodeURIComponent(url) +
-                                    "&name=" +
-                                    encodeURIComponent(filename)
-                                  }
+                                  href={fallbackDownloadUrl}
+                                  onClick={(event) => {
+                                    event.preventDefault();
+                                    void downloadClipDirectly(
+                                      url,
+                                      filename,
+                                      fallbackDownloadUrl
+                                    );
+                                  }}
                                   className="rounded-full px-3 py-2 text-xs font-semibold text-zinc-950"
                                   style={{ background: ACCENT }}
                                 >
